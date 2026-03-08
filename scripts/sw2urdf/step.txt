@@ -1,0 +1,6 @@
+1、将sw2插件转换出的文件拷贝到sw2urdfDir文件夹中
+2、终端打开，给脚本执行权限
+chmod +x URDF1ToURDF2.py
+3、执行脚本
+python3 URDF1ToURDF2.py
+

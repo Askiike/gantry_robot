@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="gantry_description2">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.019112 0.041114 0.10699"
+        rpy="0 0 0" />
+      <mass
+        value="6.5033" />
+      <inertia
+        ixx="0.34732"
+        ixy="-0.0080898"
+        ixz="0.0083725"
+        iyy="0.57546"
+        iyz="0.073162"
+        izz="0.64853" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="y_carriage">
+    <inertial>
+      <origin
+        xyz="-0.019112 0.041114 0.10699"
+        rpy="0 0 0" />
+      <mass
+        value="6.5033" />
+      <inertia
+        ixx="0.34732"
+        ixy="-0.0080898"
+        ixz="0.0083725"
+        iyy="0.57546"
+        iyz="0.073162"
+        izz="0.64853" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/y_carriage.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/y_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="y_axis_joint"
+    type="prismatic">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="y_carriage" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="0"
+      upper="0.5235"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="z_carriage">
+    <inertial>
+      <origin
+        xyz="-0.019112 0.041114 0.10699"
+        rpy="0 0 0" />
+      <mass
+        value="6.5033" />
+      <inertia
+        ixx="0.34732"
+        ixy="-0.0080898"
+        ixz="0.0083725"
+        iyy="0.57546"
+        iyz="0.073162"
+        izz="0.64853" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/z_carriage.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/z_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="z_axis_joint"
+    type="prismatic">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="y_carriage" />
+    <child
+      link="z_carriage" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0.2782"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="x_carriage">
+    <inertial>
+      <origin
+        xyz="-0.2641 0.021222 0.15809"
+        rpy="0 0 0" />
+      <mass
+        value="0.20883" />
+      <inertia
+        ixx="0.00016673"
+        ixy="3.4313E-07"
+        ixz="1.0836E-06"
+        iyy="0.00031862"
+        iyz="-3.9812E-07"
+        izz="0.00017507" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/x_carriage.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://gantry_description2/meshes/x_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="x_axis_joint"
+    type="prismatic">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="z_carriage" />
+    <child
+      link="x_carriage" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="0"
+      upper="0.5282"
+      effort="100"
+      velocity="1" />
+  </joint>
+</robot>
