@@ -164,13 +164,9 @@ Download CAD models from OneDrive:
 从 OneDrive 下载 CAD 模型：
 
 **OneDrive Link / OneDrive 下载地址**
+[
 
-(在这里粘贴你的 OneDrive 链接)
-
-Example:
-
-https://onedrive.live.com/xxxxxx
-
+https://1drv.ms/f/c/3c28f7a366113b48/IgD0npFhsFTSTL47JCOQn_N8AfvSmUbKAafBUksmfndOePk
 ---
 
 # ROS2 Usage / ROS2 使用方法
