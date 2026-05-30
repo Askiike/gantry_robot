@@ -1,0 +1,169 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="gantry_module">
+  <xacro:macro
+    name="gantry_module"
+    params="
+      prefix:=gantry_
+      parent:=rail_base_link
+      package_path:=.
+      mount_xyz:='8 0 0.2'
+      mount_rpy:='0 0 0'">
+
+    <link name="${prefix}base_link">
+      <inertial>
+        <origin xyz="-0.0191124906490227 0.0411144081209319 0.106992507021288" rpy="0 0 0" />
+        <mass value="6.50328296703876" />
+        <inertia
+          ixx="0.347324161472045"
+          ixy="-0.00808984296074788"
+          ixz="0.00837253324267629"
+          iyy="0.575458142817411"
+          iyz="0.0731616198811773"
+          izz="0.648533899166695" />
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/visual/base_link.STL" />
+        </geometry>
+        <material name="${prefix}gray">
+          <color rgba="0.5 0.5 0.5 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/collision/base_link.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}mount_joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="${prefix}base_link" />
+      <origin xyz="${mount_xyz}" rpy="${mount_rpy}" />
+    </joint>
+
+    <link name="${prefix}y_carriage">
+      <inertial>
+        <origin xyz="-0.0191124948633059 0.0411144096355794 0.10699250568725" rpy="0 0 0" />
+        <mass value="6.50328296703876" />
+        <inertia
+          ixx="0.347324159022839"
+          ixy="-0.00808983001340431"
+          ixz="0.00837251800836813"
+          iyy="0.575458144097844"
+          iyz="0.0731616186539414"
+          izz="0.648533900335468" />
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/visual/y_carriage.STL" />
+        </geometry>
+        <material name="${prefix}gray_y">
+          <color rgba="0.5 0.5 0.5 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/collision/y_carriage.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}y_axis_joint" type="prismatic">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="${prefix}base_link" />
+      <child link="${prefix}y_carriage" />
+      <axis xyz="0 1 0" />
+      <limit lower="0.0" upper="0.5235" effort="100.0" velocity="1.0" />
+      <dynamics damping="5.0" friction="0.5" />
+    </joint>
+
+    <link name="${prefix}z_carriage">
+      <inertial>
+        <origin xyz="-0.0191124948632881 0.0411144096355853 0.106992505687204" rpy="0 0 0" />
+        <mass value="6.50328296703876" />
+        <inertia
+          ixx="0.347324159022837"
+          ixy="-0.00808983001338275"
+          ixz="0.00837251800837533"
+          iyy="0.575458144097845"
+          iyz="0.0731616186539402"
+          izz="0.648533900335469" />
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/visual/z_carriage.STL" />
+        </geometry>
+        <material name="${prefix}gray_z">
+          <color rgba="0.5 0.5 0.5 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/collision/z_carriage.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}z_axis_joint" type="prismatic">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="${prefix}y_carriage" />
+      <child link="${prefix}z_carriage" />
+      <axis xyz="0 0 1" />
+      <limit lower="0.0" upper="0.2782" effort="100.0" velocity="1.0" />
+      <dynamics damping="5.0" friction="0.5" />
+    </joint>
+
+    <link name="${prefix}x_carriage">
+      <inertial>
+        <origin xyz="-0.264096067250475 0.0212219901110457 0.158090046912658" rpy="0 0 0" />
+        <mass value="0.208828448872638" />
+        <inertia
+          ixx="0.00016672568048473"
+          ixy="3.43128223701096E-07"
+          ixz="1.0835703631221E-06"
+          iyy="0.000318621035849801"
+          iyz="-3.9811693357417E-07"
+          izz="0.000175071676752706" />
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/visual/x_carriage.STL" />
+        </geometry>
+        <material name="${prefix}gray_x">
+          <color rgba="0.5 0.5 0.5 1" />
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="file://${package_path}/meshes/gantry/collision/x_carriage.STL" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}x_axis_joint" type="prismatic">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="${prefix}z_carriage" />
+      <child link="${prefix}x_carriage" />
+      <axis xyz="1 0 0" />
+      <limit lower="0.0" upper="0.5282" effort="100.0" velocity="1.0" />
+      <dynamics damping="5.0" friction="0.5" />
+    </joint>
+  </xacro:macro>
+</robot>

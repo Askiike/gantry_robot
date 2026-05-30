@@ -1,0 +1,46 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+    
+    # 加载的控制器列表
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    
+    track_motion_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# 关节状态广播器配置
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - track_motion_joint
+    interfaces:
+      - position
+      - velocity
+
+# 轨迹控制器配置
+track_motion_controller:
+  ros__parameters:
+    joints:
+      - track_motion_joint
+    
+    # 命令接口
+    command_interfaces:
+      - position
+    
+    # 状态接口
+    state_interfaces:
+      - position
+      - velocity
+    
+    # 循环频率
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    
+    # 允许重新启动
+    allow_partial_joints_goal: false
+    
+    # 控制器增益
+    joints:
+      track_motion_joint:
+        trajectory_intepolation_type: "spline"

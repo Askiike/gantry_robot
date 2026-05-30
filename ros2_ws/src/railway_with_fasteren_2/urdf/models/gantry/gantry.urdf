@@ -1,0 +1,206 @@
+<?xml version="1.0"?>
+<!-- 龙门架模块 URDF 定义 - 带ros2_control电机控制 -->
+<robot name="gantry">
+  <!-- ================= 基座链接 ================= -->
+  <link name="gantry_base_link">
+    <inertial>
+      <origin xyz="-0.0191124906490227 0.0411144081209319 0.106992507021288" rpy="0 0 0" />
+      <mass value="6.50328296703876" />
+      <inertia
+        ixx="0.347324161472045"
+        ixy="-0.00808984296074788"
+        ixz="0.00837253324267629"
+        iyy="0.575458142817411"
+        iyz="0.0731616198811773"
+        izz="0.648533899166695" />
+    </inertial>
+    
+    <!-- 龙门架主体视觉 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/base_link.STL" />
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    
+    <!-- 碰撞几何 -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- ================= Y轴滑块 ================= -->
+  <link name="gantry_y_carriage">
+    <inertial>
+      <origin xyz="-0.0191124948633059 0.0411144096355794 0.10699250568725" rpy="0 0 0" />
+      <mass value="6.50328296703876" />
+      <inertia
+        ixx="0.347324159022839"
+        ixy="-0.00808983001340431"
+        ixz="0.00837251800836813"
+        iyy="0.575458144097844"
+        iyz="0.0731616186539414"
+        izz="0.648533900335468" />
+    </inertial>
+    
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/y_carriage.STL" />
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/y_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- Y轴运动关节 -->
+  <joint name="y_axis_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="gantry_base_link" />
+    <child link="gantry_y_carriage" />
+    <axis xyz="0 1 0" />
+    <limit lower="0" upper="0.5235" effort="100" velocity="1" />
+  </joint>
+  
+  <!-- ================= Z轴滑块 ================= -->
+  <link name="gantry_z_carriage">
+    <inertial>
+      <origin xyz="-0.0191124948632881 0.0411144096355853 0.106992505687204" rpy="0 0 0" />
+      <mass value="6.50328296703876" />
+      <inertia
+        ixx="0.347324159022837"
+        ixy="-0.00808983001338275"
+        ixz="0.00837251800837533"
+        iyy="0.575458144097845"
+        iyz="0.0731616186539402"
+        izz="0.648533900335469" />
+    </inertial>
+    
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/z_carriage.STL" />
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/z_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- Z轴运动关节 -->
+  <joint name="z_axis_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="gantry_y_carriage" />
+    <child link="gantry_z_carriage" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.2782" effort="100" velocity="1" />
+  </joint>
+  
+  <!-- ================= X轴滑块 ================= -->
+  <link name="gantry_x_carriage">
+    <inertial>
+      <origin xyz="-0.264096067250475 0.0212219901110457 0.158090046912658" rpy="0 0 0" />
+      <mass value="0.208828448872638" />
+      <inertia
+        ixx="0.00016672568048473"
+        ixy="3.43128223701096E-07"
+        ixz="1.0835703631221E-06"
+        iyy="0.000318621035849801"
+        iyz="-3.9811693357417E-07"
+        izz="0.000175071676752706" />
+    </inertial>
+    
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/x_carriage.STL" />
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/gantry/visual/x_carriage.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- X轴运动关节 -->
+  <joint name="x_axis_joint" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="gantry_z_carriage" />
+    <child link="gantry_x_carriage" />
+    <axis xyz="1 0 0" />
+    <limit lower="0" upper="0.5282" effort="100" velocity="1" />
+  </joint>
+  
+  <!-- ================= ROS2 Control 配置 ================= -->
+  <ros2_control name="GantrySystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    
+    <!-- X轴关节控制 -->
+    <joint name="x_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.5282</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    
+    <!-- Y轴关节控制 -->
+    <joint name="y_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.5235</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    
+    <!-- Z轴关节控制 -->
+    <joint name="z_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.2782</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+  </ros2_control>
+  
+  <!-- ================= Gazebo 插件 ================= -->
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(find railway_with_fasteren_2)/config/gantry_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+  
+</robot>
+

@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<sdf version="1.7">
+  <world name="car_railway_world">
+    <!-- 1. 加载默认地面（必须保留，否则没有地面） -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- 2. 加载阳光（必须保留，否则场景黑暗） -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- 小车模型 - 使用绝对路径 -->
+    <include>
+      <static>false</static>
+      <uri>file://mycar_with_depth</uri>
+      <pose>1 0.62 1 0 0 1.5708</pose>
+    </include>
+  </world>
+</sdf>

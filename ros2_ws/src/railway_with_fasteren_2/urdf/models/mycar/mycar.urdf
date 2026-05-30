@@ -1,0 +1,170 @@
+<?xml version="1.0"?>
+<!-- 小车模块 URDF 定义 - 带ros2_control电机控制 -->
+<robot name="mycar">
+  <!-- ================= 静止基座 ================= -->
+  <link name="mycar_fixed_base">
+    <!-- 固定基座，用于轨道定位 -->
+  </link>
+  
+  <!-- ================= 主车体 - 可移动链接 ================= -->
+  <link name="mycar_base_link">
+    <inertial>
+      <origin xyz="0.629868 0.47103 0.279491" rpy="0 0 0" />
+      <mass value="552.283" />
+      <inertia
+        ixx="52.8903"
+        ixy="-0.00446381"
+        ixz="0.0122482"
+        iyy="97.6015"
+        iyz="0.000460745"
+        izz="135.874" />
+    </inertial>
+    
+    <!-- 主车体视觉 -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/mycar/visual/base_link.STL" />
+      </geometry>
+      <material name="white">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    
+    <!-- 碰撞几何 -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://railway_with_fasteren_2/meshes/mycar/collision/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- ================= 轨道运动关节 ================= -->
+  <!-- 小车沿X轴（轨道方向）运动的可控关节 -->
+  <joint name="track_motion_joint" type="prismatic">
+    <parent link="mycar_fixed_base" />
+    <child link="mycar_base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <!-- 运动范围：0~10米沿轨道，力和速度限制 -->
+    <limit lower="0" upper="10.0" effort="500" velocity="2.0" />
+    <dynamics damping="10.0" friction="1.0" />
+  </joint>
+  
+  <!-- ================= 深度摄像头链接 ================= -->
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.1" />
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+    </inertial>
+    
+    <visual>
+      <geometry>
+        <box size="0.1 0.06 0.04" />
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1" />
+      </material>
+    </visual>
+    
+    <collision>
+      <geometry>
+        <box size="0.1 0.06 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- 相机与车体连接 -->
+  <joint name="camera_joint" type="fixed">
+    <parent link="mycar_base_link" />
+    <child link="camera_link" />
+    <origin xyz="1.4 0.5 0.2" rpy="3.14159 1.57079 3.14159" />
+  </joint>
+  
+  <!-- ================= ROS2 Control 配置 ================= -->
+  <ros2_control name="MycarControlSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    
+    <!-- 轨道运动关节控制 -->
+    <joint name="track_motion_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">10.0</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+  </ros2_control>
+  
+  <!-- ================= Gazebo 传感器配置 ================= -->
+  <!-- 摄像头视觉特性 -->
+  <gazebo reference="camera_link">
+    <material>Gazebo/Blue</material>
+  </gazebo>
+  
+  <!-- 深度摄像头传感器 -->
+  <gazebo reference="camera_link">
+    <sensor name="depth_camera" type="depth">
+      <!-- 摄像头位置与方向 -->
+      <pose>0 0 0 0 0 0</pose>
+      
+      <!-- 更新频率 -->
+      <update_rate>30</update_rate>
+      
+      <!-- 摄像头光学参数 -->
+      <camera>
+        <!-- 名义内参 -->
+        <horizontal_fov>1.047198</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        
+        <!-- 深度图参数 -->
+        <clip>
+          <!-- 模拟真实RealSense的深度范围限制：0.1m-1.5m -->
+          <near>0.1</near>
+          <far>1.5</far>
+        </clip>
+      </camera>
+      
+      <!-- 深度噪声模型 - 模拟真实深度摄像头噪声 -->
+      <noise>
+        <!-- 高斯噪声：标准偏差1-3cm -->
+        <type>gaussian</type>
+        <mean>0.0</mean>
+        <stddev>0.02</stddev>
+      </noise>
+      
+      <!-- 深度摄像头ROS2接口 -->
+      <plugin name="depth_camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <!-- 发布主题 -->
+          <namespace>mycar</namespace>
+          <remapping>camera_info:=camera_info</remapping>
+          <remapping>image_raw:=depth/image_raw</remapping>
+          <remapping>depth_image_raw:=depth/depth_raw</remapping>
+        </ros>
+        
+        <!-- 相机参数 -->
+        <camera_name>depth_camera</camera_name>
+        <frame_name>camera_link</frame_name>
+        <hack_baseline>0</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+  
+  <!-- ================= Gazebo 插件 ================= -->
+  <gazebo>
+    <!-- ros2_control插件 - 连接Gazebo仿真与ROS2控制 -->
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(find railway_with_fasteren_2)/config/mycar_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+  
+</robot>

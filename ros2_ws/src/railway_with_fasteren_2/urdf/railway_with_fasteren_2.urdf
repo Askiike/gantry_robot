@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="railway_with_fasteren_2">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="5.85 1.25 0.1109"
+        rpy="0 0 0" />
+      <mass
+        value="2458.9" />
+      <inertia
+        ixx="1317.4"
+        ixy="-5.1953E-07"
+        ixz="-2.5029E-07"
+        iyy="2229.2"
+        iyz="5.0307E-06"
+        izz="3529.7" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://railway_with_fasteren_2/meshes/visual/base_link.STL" />
+      </geometry>
+      
+      <!-- <surface>
+      <friction>
+        <ode>
+          <mu>1.0</mu>        
+          <mu2>1.0</mu2>      
+        </ode>
+      </friction>
+    </surface> -->
+    
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://railway_with_fasteren_2/meshes/visual/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

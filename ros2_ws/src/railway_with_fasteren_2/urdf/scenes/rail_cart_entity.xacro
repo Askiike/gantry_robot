@@ -1,0 +1,269 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rail_cart_entity">
+  <xacro:arg name="cart_xyz" default="1.0 1.233 1.00" />
+  <xacro:arg name="cart_rpy" default="0 0 0" />
+  <xacro:arg name="controller_config" default="$(find railway_with_fasteren_2)/config/simulation_controllers.yaml" />
+  <xacro:arg name="package_path" default="$(find railway_with_fasteren_2)" />
+
+  <!-- ====== 物理参数 ====== -->
+  <xacro:property name="gauge" value="1.445"/>             <!-- 轮距（匹配铁轨）初始值为1.435-->
+  <xacro:property name="wheel_radius" value="0.18"/>     <!-- 轮子半径 -->
+  <xacro:property name="flange_radius" value="0.212"/>   <!-- 轮缘半径 -->
+  <xacro:property name="wheel_width" value="0.07"/>
+  <xacro:property name="flange_width" value="0.016"/>
+  <xacro:property name="wheelbase" value="1.10"/>        <!-- 轴距 -->
+  <xacro:property name="frame_length" value="1.50"/>
+  <xacro:property name="frame_width" value="1.18"/>
+  <xacro:property name="frame_height" value="0.10"/>
+  <xacro:property name="base_to_wheel_z" value="-0.27"/>
+  <xacro:property name="axle_radius" value="0.032"/>
+  <xacro:property name="axle_length" value="1.66"/>
+
+  <xacro:property name="kp_contact" value="1.0e13"/>    <!-- 接触刚度 -->
+  <xacro:property name="kd_contact" value="1.0"/>        <!-- 接触阻尼 -->
+  <xacro:property name="mu_wheel" value="1.2"/>          <!-- 轮子摩擦 -->
+  <xacro:property name="mu_body" value="0.8"/>           <!-- 车身摩擦 -->
+
+  <!-- ====== 辅助宏 ====== -->
+  <xacro:macro name="box_collision" params="name xyz size">
+    <collision name="${name}_collision">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="solid_inertial" params="mass ixx iyy izz">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ====== 车身 ====== -->
+  <link name="cart_spawn_link" />
+
+  <link name="cart_base_link">
+    <xacro:solid_inertial mass="80.0" ixx="10.0" iyy="18.0" izz="22.0"/>
+
+    <visual name="body_visual">
+      <origin xyz="0 0 -0.674" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file://$(arg package_path)/meshes/rail_cart/rail_cart_vehicle_only.stl"
+              scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="cart_blue">
+        <color rgba="0.05 0.24 0.52 1.0"/>
+      </material>
+    </visual>
+
+    <!-- 简化碰撞体：Box + Cylinder -->
+    <xacro:box_collision name="equipment_deck" xyz="0 0 0.08" size="${frame_length} ${frame_width} 0.035"/>
+    <xacro:box_collision name="left_beam" xyz="0 ${frame_width/2} 0" size="${frame_length} 0.07 ${frame_height}"/>
+    <xacro:box_collision name="right_beam" xyz="0 ${-frame_width/2} 0" size="${frame_length} 0.07 ${frame_height}"/>
+    <xacro:box_collision name="front_beam" xyz="${wheelbase/2} 0 0" size="0.09 ${frame_width+0.12} ${frame_height}"/>
+    <xacro:box_collision name="rear_beam" xyz="${-wheelbase/2} 0 0" size="0.09 ${frame_width+0.12} ${frame_height}"/>
+  </link>
+
+  <joint name="cart_mount_joint" type="fixed">
+    <parent link="cart_spawn_link" />
+    <child link="cart_base_link" />
+    <origin xyz="$(arg cart_xyz)" rpy="$(arg cart_rpy)" />
+  </joint>
+
+  <!-- ====== 轮子宏 ====== -->
+  <xacro:macro name="wheel_link" params="name side_sign x_pos">
+    <link name="${name}">
+      <xacro:solid_inertial mass="8.0" ixx="0.07" iyy="0.13" izz="0.07"/>
+
+      <!-- 轮子视觉：用圆柱近似 -->
+      <visual name="${name}_visual">
+        <origin xyz="0 0 0" rpy="${3.14159/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="steel_dark">
+          <color rgba="0.12 0.13 0.15 1.0"/>
+        </material>
+      </visual>
+
+      <!-- 轮子碰撞 -->
+      <collision name="${name}_tread">
+        <origin xyz="0 0 0" rpy="${3.14159/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <collision name="${name}_flange">
+        <origin xyz="0 ${-side_sign * (wheel_width/2 + flange_width/2)} 0" rpy="${3.14159/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${flange_radius}" length="${flange_width}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="cart_base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x_pos} ${side_sign * gauge/2} ${base_to_wheel_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.02" friction="0.01"/>
+    </joint>
+
+    <gazebo reference="${name}">
+      <mu1>${mu_wheel}</mu1>
+      <mu2>${mu_wheel}</mu2>
+      <kp>${kp_contact}</kp>
+      <kd>${kd_contact}</kd>
+    </gazebo>
+
+    <gazebo reference="${name}_joint">
+      <implicitSpringDamper>false</implicitSpringDamper>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel_link name="front_left_wheel"  side_sign="1"  x_pos="${wheelbase/2}"/>
+  <xacro:wheel_link name="front_right_wheel" side_sign="-1" x_pos="${wheelbase/2}"/>
+  <xacro:wheel_link name="rear_left_wheel"   side_sign="1"  x_pos="${-wheelbase/2}"/>
+  <xacro:wheel_link name="rear_right_wheel"  side_sign="-1" x_pos="${-wheelbase/2}"/>
+
+  <!-- ====== Gazebo 接触参数 ====== -->
+  <gazebo reference="cart_base_link">
+    <mu1>${mu_body}</mu1>
+    <mu2>${mu_body}</mu2>
+    <kp>${kp_contact}</kp>
+    <kd>${kd_contact}</kd>
+  </gazebo>
+
+  <!-- ====== 龙门架 ====== -->
+  <xacro:include filename="$(arg package_path)/urdf/models/gantry/gantry_macro.xacro"/>
+
+  <xacro:arg name="gantry_xyz" default="0 0.75 -1.05"/>
+  <xacro:arg name="gantry_rpy" default="0 0 0"/>
+
+  <xacro:gantry_module
+    prefix="gantry_"
+    parent="cart_base_link"
+    package_path="$(arg package_path)"
+    mount_xyz="$(arg gantry_xyz)"
+    mount_rpy="$(arg gantry_rpy)"/>
+
+  <!-- ====== 深度相机 ====== -->
+  <xacro:arg name="cam_xyz" default="0.8 0.65 0.05"/>
+  <xacro:arg name="cam_rpy" default="3.14159 1.57079 1.57079"/>
+
+  <link name="camera_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.1 0.06 0.04"/></geometry>
+      <material name="camera_blue"><color rgba="0 0 1 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.1 0.06 0.04"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="cart_base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="$(arg cam_xyz)" rpy="$(arg cam_rpy)"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+    <material>Gazebo/Blue</material>
+    <sensor name="depth_camera" type="depth">
+      <pose>0 0 0 0 0 0</pose>
+      <update_rate>30</update_rate>
+      <camera>
+        <horizontal_fov>1.047198</horizontal_fov>
+        <image>
+          <width>1280</width>
+          <height>960</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>50.0</far>
+        </clip>
+      </camera>
+      <noise>
+        <type>gaussian</type>
+        <mean>0.0</mean>
+        <stddev>0.001</stddev>
+      </noise>
+      <plugin name="depth_camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>rail_cart</namespace>
+          <remapping>camera_info:=depth/camera_info</remapping>
+          <remapping>image_raw:=depth/image_raw</remapping>
+          <remapping>depth_image_raw:=depth/depth_raw</remapping>
+        </ros>
+        <camera_name>depth_camera</camera_name>
+        <frame_name>camera_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- ====== ros2_control ====== -->
+  <ros2_control name="RailCartSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+
+    <joint name="gantry_x_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.5282</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="gantry_y_axis_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+    <joint name="gantry_z_axis_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(arg controller_config)</parameters>
+    </plugin>
+  </gazebo>
+</robot>

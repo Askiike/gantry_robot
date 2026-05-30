@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<!-- 主场景文件：铁道小车系统 -->
+<!-- 包含所有机构模块：小车、龙门架等 -->
+<robot name="railway_with_fasteren_2">
+  
+  <!-- ================= 世界参考框架 ================= -->
+  <link name="world" />
+  
+  <!-- ================= 轨道基础 ================= -->
+  <link name="rail_base">
+    <inertial>
+      <mass value="5000.0" />
+      <inertia ixx="2000" ixy="0" ixz="0" iyy="2000" iyz="0" izz="2000" />
+    </inertial>
+    
+    <visual>
+      <geometry>
+        <box size="20.0 1.0 0.2" />
+      </geometry>
+      <material name="rail_color">
+        <color rgba="0.3 0.3 0.3 1" />
+      </material>
+    </visual>
+    
+    <collision>
+      <geometry>
+        <box size="20.0 1.0 0.2" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- 轨道基础与世界连接 -->
+  <joint name="world_to_rail" type="fixed">
+    <parent link="world" />
+    <child link="rail_base" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  
+  <!-- ================= 小车模块 ================= -->
+  <!-- 小车容器链接 -->
+  <link name="mycar_frame" />
+  
+  <joint name="mycar_joint" type="fixed">
+    <parent link="rail_base" />
+    <child link="mycar_frame" />
+    <origin xyz="1 0.62 0.1" rpy="0 0 1.5708" />
+  </joint>
+  
+  <!-- 包含小车URDF -->
+  <xacro:include filename="$(find railway_with_fasteren_2)/urdf/models/mycar/mycar.urdf" />
+  <!-- 注：如果不支持xacro，请使用下面的闭合方式替代 
+  <joint name="mycar_base_connector" type="fixed">
+    <parent link="mycar_frame" />
+    <child link="mycar_base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  -->
+  
+  <!-- ================= 龙门架模块 ================= -->
+  <!-- 龙门架容器链接 -->
+  <link name="gantry_frame" />
+  
+  <joint name="gantry_joint" type="fixed">
+    <parent link="rail_base" />
+    <child link="gantry_frame" />
+    <origin xyz="8 0 0.2" rpy="0 0 0" />
+  </joint>
+  
+  <!-- 包含龙门架URDF -->
+  <xacro:include filename="$(find railway_with_fasteren_2)/urdf/models/gantry/gantry.urdf" />
+  <!-- 注：如果不支持xacro，请使用下面的闭合方式替代
+  <joint name="gantry_base_connector" type="fixed">
+    <parent link="gantry_frame" />
+    <child link="gantry_base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  -->
+  
+  <!-- ================= 添加新机构的位置 ================= 
+  <!-- TODO: 在此处添加其他机构
+  <link name="other_mechanism_frame" />
+  
+  <joint name="other_joint" type="fixed">
+    <parent link="rail_base" />
+    <child link="other_mechanism_frame" />
+    <origin xyz="10 0 0" rpy="0 0 0" />
+  </joint>
+  
+  <xacro:include filename="$(find railway_with_fasteren_2)/urdf/models/other/other_mechanism.urdf" />
+  -->
+  
+</robot>

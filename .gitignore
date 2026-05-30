@@ -1,6 +1,27 @@
+# CAD / binary archives
 cad/
+
+# ROS 2 build artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Archives / large files
+*.tar.gz
+*.zip
+
+# Python
 *.pyc
 __pycache__/
-*.log
+*.pyo
+
+# IDE
 .vscode/
 .idea/
+
+# Logs
+*.log
+
+# ROS
+*.pyc
+__pycache__/

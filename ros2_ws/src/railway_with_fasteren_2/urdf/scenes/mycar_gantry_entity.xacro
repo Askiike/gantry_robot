@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mycar_gantry_entity">
+  <xacro:arg name="vehicle_xyz" default="1 0.62 0.4" />
+  <xacro:arg name="vehicle_rpy" default="0 0 1.5708" />
+  <xacro:arg name="gantry_xyz" default="1.2 0.3 -0.5" />
+  <xacro:arg name="gantry_rpy" default="0 0 -1.57079" />
+  <xacro:arg name="camera_xyz" default="1.4 0.5 0.35" />
+  <xacro:arg name="camera_rpy" default="3.14159 1.57079 3.14159" />
+  <xacro:arg name="controller_config" default="$(find railway_with_fasteren_2)/config/simulation_controllers.yaml" />
+  <xacro:arg name="package_path" default="$(find railway_with_fasteren_2)" />
+
+  <xacro:include filename="$(arg package_path)/urdf/models/mycar/mycar_macro.xacro" />
+  <xacro:include filename="$(arg package_path)/urdf/models/gantry/gantry_macro.xacro" />
+
+  <link name="vehicle_spawn_link" />
+
+  <xacro:mycar_module
+    prefix="mycar_"
+    package_path="$(arg package_path)"
+    camera_xyz="$(arg camera_xyz)"
+    camera_rpy="$(arg camera_rpy)" />
+
+  <joint name="vehicle_mount_joint" type="fixed">
+    <parent link="vehicle_spawn_link" />
+    <child link="mycar_base_link" />
+    <origin xyz="$(arg vehicle_xyz)" rpy="$(arg vehicle_rpy)" />
+  </joint>
+
+  <xacro:gantry_module
+    prefix="gantry_"
+    parent="mycar_base_link"
+    package_path="$(arg package_path)"
+    mount_xyz="$(arg gantry_xyz)"
+    mount_rpy="$(arg gantry_rpy)" />
+
+  <ros2_control name="RailwaySimulationSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+
+    <joint name="mycar_lbw_joint">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="mycar_lfw_joint">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="mycar_rbw_joint">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="mycar_rfw_joint">
+      <command_interface name="effort" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="gantry_x_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.5282</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="gantry_y_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.5235</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+
+    <joint name="gantry_z_axis_joint">
+      <command_interface name="position">
+        <param name="min">0.0</param>
+        <param name="max">0.2782</param>
+      </command_interface>
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+      <state_interface name="effort" />
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(arg controller_config)</parameters>
+    </plugin>
+  </gazebo>
+</robot>

@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="railway_track_entity">
+  <xacro:arg name="rail_xyz" default="0 0 0" />
+  <xacro:arg name="rail_rpy" default="0 0 0" />
+  <xacro:arg name="package_path" default="$(find railway_with_fasteren_2)" />
+
+  <link name="rail_spawn_link" />
+
+  <link name="rail_base_link">
+    <inertial>
+      <origin xyz="5.85 1.25 0.1109" rpy="0 0 0" />
+      <mass value="2458.9" />
+      <inertia
+        ixx="1317.4"
+        ixy="-5.1953E-07"
+        ixz="-2.5029E-07"
+        iyy="2229.2"
+        iyz="5.0307E-06"
+        izz="3529.7" />
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="file://$(arg package_path)/meshes/visual/base_link.STL" />
+      </geometry>
+      <material name="rail_material">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+
+    <!-- 底面填充平面：填补铁轨mesh空隙，确保深度相机始终有几何体可命中 -->
+    <visual name="ground_fill_plane">
+      <origin xyz="5.85 1.25 -0.002" rpy="0 0 0" />
+      <geometry>
+        <box size="11.8 2.6 0.001" />
+      </geometry>
+      <material name="ground_fill">
+        <color rgba="0.3 0.3 0.3 1.0" />
+      </material>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="file://$(arg package_path)/meshes/collision/base_link.STL" />
+      </geometry>
+    </collision>
+
+    <!-- 简化碰撞体：用两个扁平box近似轨道顶面，避免mesh-mesh接触抖动 -->
+    <collision name="rail_left_collision">
+      <origin xyz="5.85 0.1 0.13" rpy="0 0 0" />
+      <geometry>
+        <box size="11.7 0.06 0.02" />
+      </geometry>
+    </collision>
+    <collision name="rail_right_collision">
+      <origin xyz="5.85 0.84 0.13" rpy="0 0 0" />
+      <geometry>
+        <box size="11.7 0.06 0.02" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="rail_mount_joint" type="fixed">
+    <parent link="rail_spawn_link" />
+    <child link="rail_base_link" />
+    <origin xyz="$(arg rail_xyz)" rpy="$(arg rail_rpy)" />
+  </joint>
+
+  <gazebo reference="rail_base_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+    <kp>1.0e9</kp>
+    <kd>10.0</kd>
+    <maxVel>0.1</maxVel>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+
+  <gazebo>
+    <static>true</static>
+  </gazebo>
+</robot>
